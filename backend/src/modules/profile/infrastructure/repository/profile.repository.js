@@ -23,4 +23,13 @@ export class ProfileRepository{
             }
         })
     }
+
+    async updateProfile(id, data){
+        return this.db.profile.update({
+            where : {
+                id : id
+            }, 
+            data : data
+        })
+    }
 }

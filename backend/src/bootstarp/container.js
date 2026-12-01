@@ -7,7 +7,7 @@ import { UserController, GetUserUseCase, CreateUserUseCase, DeleteUserUseCase, U
 import {ExpenseController, GetExpensesUseCase, CreateExpenseUseCase, DeleteExpenseUseCase, UpdateExpenseUseCase,
 ExpenseRepository, UserLookUpAdaptor} from "../modules/expense/index.js"
 
-import {GetProfileUseCase, CreateProfileUseCase, ProfileController, ProfileRepository, UploadAdaptor, imageSchema} from "../modules/profile/index.js"
+import {GetProfileUseCase, CreateProfileUseCase, UpdateProfileUseCase, ProfileController, ProfileRepository, UploadAdaptor, imageSchema} from "../modules/profile/index.js"
 
 import {CreateUploadUseCase, UploadsRepository, cloudFileUpload, UploadApi} from "../modules/uploads/index.js"
 
@@ -70,10 +70,12 @@ export class ModuleInit{
 
         this.getProfileUseCase = new GetProfileUseCase(profileRepository)
         this.createProfileUseCase = new CreateProfileUseCase(profileRepository, uploadAdaptor, imageSchema)
+        this.updateProfileUseCase = new UpdateProfileUseCase(profileRepository, uploadAdaptor, imageSchema)
 
         let profileController = new ProfileController(
             this.getProfileUseCase, 
-            this.createProfileUseCase
+            this.createProfileUseCase, 
+            this.updateProfileUseCase
         )
 
         return {

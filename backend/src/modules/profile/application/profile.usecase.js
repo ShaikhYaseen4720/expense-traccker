@@ -17,7 +17,7 @@ export class GetProfileUseCase{
             throw new NotFoundError("User profile not found")
         }
 
-        return existingProfile
+        return [existingProfile]
     }
 }
 
@@ -67,6 +67,50 @@ export class CreateProfileUseCase{
             await this.profileRepo.updateProfileUploadJunction({profileId : userProfile.id, uploadId : uploadId})
         }
 
-        return userProfile
+        return [userProfile]
     }
 }
+
+export class UpdateProfileUseCase{
+    constructor(profileRepository, uploadAdaptor, imageSchema){
+        this.profileRepo = profileRepository
+        this.uploadAdaptor = uploadAdaptor
+        this.imageSchema = imageSchema
+    }
+
+    async execute({profileId, data, file}){
+        if(profileId){
+            new ValidationError("Invalid Profile")
+        }
+
+        let existingProfile = await this.profileRepo.getProfile({id : profileId})
+        if(!existingProfile){
+            throw new NotFoundError("Profile does not exists")
+        }
+
+        if(file && file.byteLength > 0){
+            console.log("UpdateProfileUseCase.execute() - Profile Image recevied successfully")
+            console.log("UpdateProfileUseCase.execute() - Profile Image :", file )
+
+            let valiationResults = this.imageSchema.safeParse({file : file})
+            if(!valiationResults.success){
+                throw new ValidationError('Invalid File')
+            }
+
+            console.log("UpdateProfileUseCase.execute() - Sending the image buffer to adapter")
+            let results = await this.uploadAdaptor.uploadFile({
+                file : file, 
+                folderName : profileConfigs.uploads.folderName
+            })
+
+            console.log("UpdateProfileUseCase.execute() - Getting cloudinary results")
+            data.profileImage = results.url
+            uploadId = results.id
+        }
+
+        let updatedProfile = await this.profileRepo.updateProfile(existingProfile.id, data)
+
+        return [updatedProfile]
+    }
+}
+

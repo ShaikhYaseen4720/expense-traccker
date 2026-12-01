@@ -17,5 +17,12 @@ export  function createProfileRouter(profileController, schemaValidation, asyncH
         asyncHandler(profileController.createProfile.bind(profileController))
     )
 
+    router.patch(
+        "/:id", 
+        multipartMiddleware(profileConfigs.uploads.maxImageSize, profileConfigs.uploads.allowedTypes).single("profileImage"),
+        asyncHandler(schemaValidation(createProfileSchema)),
+        asyncHandler(profileController.updateProfile.bind(profileController))
+    )
+
     return router
 }
