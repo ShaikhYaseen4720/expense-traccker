@@ -1,0 +1,88 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+
+model User {
+  id String @id @default(uuid())
+  username String
+  email String @unique
+  password String
+
+  expense Expense[]
+  profile Profile?
+}
+
+model Profile{
+  id String @id @default(uuid())
+  bio String?
+  profileImage String?
+  phoneNumber String?
+  address String?
+  userId String @unique
+
+  user User @relation(fields: [userId], references: [id])
+  profileUpload ProfileUploads[]
+}
+
+model Category{
+  id Int @id @default(autoincrement())
+  name String
+
+  expense Expense[]
+}
+
+model Expense{
+  id String @id @default(uuid())
+  title String
+  description String?
+  image String?
+  amount Decimal  @db.Decimal(12, 2)
+
+  userId String
+  categoryId Int 
+
+  user User @relation(fields: [userId], references: [id])
+  category Category @relation(fields: [categoryId], references: [id])
+  expenseUploads ExpenseUploads[]
+}
+
+model Uploads{
+  id String @id @default(uuid())
+  publicId String
+  url String
+  mimetype String
+  fileSize Int
+  originalName String
+  createdAt DateTime @default(now())
+  uploadedAt DateTime @updatedAt
+
+  profileUpload ProfileUploads[]
+  expenseUploads ExpenseUploads[]
+}
+
+model ProfileUploads{
+  uploadId String
+  profileId String
+
+  profile Profile @relation(fields: [profileId], references: [id])
+  uploads Uploads @relation(fields: [uploadId], references: [id])
+
+  @@id([profileId, uploadId])
+}
+
+model ExpenseUploads{
+  uploadId String
+  expenseId String
+
+  expense Expense @relation(fields: [expenseId], references: [id])
+  uploads Uploads @relation(fields: [uploadId], references: [id])
+
+  @@id([uploadId, expenseId])
+}
+
