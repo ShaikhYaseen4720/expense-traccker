@@ -1,10 +1,12 @@
 import multer from "multer"
+import {env} from "../config/env.js"
 
 export const multipartMiddleware = (maxFileSize, allowedTypes) => {
     const uploads = multer({
         storage: multer.memoryStorage(),
         limits : {
-            fileSize : maxFileSize
+            fileSize : maxFileSize, 
+            files : env.file.maxAcceptedFiles
         }, 
         fileFilter : (req, file, cb) => {
             if (!allowedTypes.includes(file.mimetype)) {

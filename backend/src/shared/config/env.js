@@ -14,7 +14,8 @@ export const env = {
         baseFolder : process.env.CLOUDINARY_BASE_FOLDER, 
     }, 
     file : {
-        maxImageSize : process.env.MAX_IMAGE_SIZE
+        maxImageSize : process.env.MAX_IMAGE_SIZE, 
+        maxAcceptedFiles : process.env.MAX_FILE_ACCEPTS
     }
 }
 

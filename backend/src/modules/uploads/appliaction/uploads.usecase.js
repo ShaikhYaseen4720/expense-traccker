@@ -42,6 +42,7 @@ export class UpdateUploadSchema{
     async execute({uploadId, folderName, file}){
         console.log(`UpdateUploadSchema.execute() - fetching exisitng record from postgres db`)
         let existingUpload = await this.uploadRepo.getUpload({id : uploadId})
+        
         if(!existingUpload){
             console.log(`UpdateUploadSchema.execute() - No record exist exiting the function`)
             throw new this.customErrors.NotFoundError(`Upload ${uploadId} not found`)
