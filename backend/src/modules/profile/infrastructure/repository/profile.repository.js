@@ -14,6 +14,15 @@ export class ProfileRepository{
             data : data
         })
     }
+    
+    async updateProfile(id, data){
+        return this.db.profile.update({
+            where : {
+                id : id
+            }, 
+            data : data
+        })
+    }
 
     async updateProfileUploadJunction({profileId, uploadId}){
         return this.db.profileUploads.create({
@@ -24,12 +33,9 @@ export class ProfileRepository{
         })
     }
 
-    async updateProfile(id, data){
-        return this.db.profile.update({
-            where : {
-                id : id
-            }, 
-            data : data
+    async getupdateProfileUploadJunction(filter){
+        return this.db.profileUploads.findMany({
+            where : filter
         })
     }
 }

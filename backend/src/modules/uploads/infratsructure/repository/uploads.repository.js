@@ -3,6 +3,12 @@ export class UploadsRepository{
         this.db = db
     }
 
+    async getUpload(filter){
+        return this.db.uploads.findUnique({
+            where : filter
+        })
+    }
+
     async createUpload({data}){
         return this.db.uploads.create({
             data : data

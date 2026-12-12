@@ -9,7 +9,7 @@ ExpenseRepository, UserLookUpAdaptor} from "../modules/expense/index.js"
 
 import {GetProfileUseCase, CreateProfileUseCase, UpdateProfileUseCase, ProfileController, ProfileRepository, UploadAdaptor, imageSchema} from "../modules/profile/index.js"
 
-import {CreateUploadUseCase, UploadsRepository, cloudFileUpload, UploadApi} from "../modules/uploads/index.js"
+import {CreateUploadUseCase, UpdateUploadSchema, UploadsRepository, cloudFileUpload, cloudFileDelete, UploadApi} from "../modules/uploads/index.js"
 
 
 export class ModuleInit{
@@ -88,8 +88,9 @@ export class ModuleInit{
         const uploadRepository = new UploadsRepository(prisma)
 
         this.createUploadUseCase = new CreateUploadUseCase(uploadRepository, cloudFileUpload)
+        this.updateUploadUseCase = new UpdateUploadSchema(uploadRepository, cloudFileUpload, cloudFileDelete, {ValidationError, NotFoundError})
 
-        this.uploadApi = new UploadApi(this.createUploadUseCase, ValidationError)
+        this.uploadApi = new UploadApi(this.createUploadUseCase, this.updateUploadUseCase, {ValidationError, NotFoundError})
     }
 }
 

@@ -24,3 +24,10 @@ export const cloudFileUpload = async (file, subfolder) => {
     })
 }
 
+export const cloudFileDelete = async (publicId, resourceType) => {
+    await cloudinary.uploader.destroy(publicId, {
+        resource_type : resourceType, 
+        invalidate : true
+    })
+}
+

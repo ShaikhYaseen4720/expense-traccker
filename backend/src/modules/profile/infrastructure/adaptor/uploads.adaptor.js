@@ -10,4 +10,8 @@ export class UploadAdaptor extends UploadPort{
         let results = await this.uploadApi.uploadFile({file, folderName})
         return results
     }
+
+    async updateUploadedFile({uploadId, file, folderName}){
+        return this.uploadApi.updateUploadedFile({uploadId, file, folderName})
+    }
 }

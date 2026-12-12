@@ -1,5 +1,4 @@
 import {NotFoundError, ValidationError} from "../../../shared/errors/appError.js"
-import { imageSchema } from "../interface/validation/profile.schema.js"
 import {profileConfigs} from "./profile.config.js"
 
 export class GetProfileUseCase{
@@ -42,7 +41,7 @@ export class CreateProfileUseCase{
 
         if(file && file.byteLength > 0){
             console.log("CreateProfileUseCase.execute() - Profile Image recevied successfully")
-            console.log("CreateProfileUseCase.execute() - Profile Image :", file )
+            console.log("CreateProfileUseCase.execute() - Profile Image :", file)
 
             let valiationResults = this.imageSchema.safeParse({file : file})
             if(!valiationResults.success){
@@ -97,18 +96,24 @@ export class UpdateProfileUseCase{
                 throw new ValidationError('Invalid File')
             }
 
+            console.log("UpdateProfileUseCase.execute() - fetching the junction record from postgres db")
+            const junctionRec = await this.profileRepo.getupdateProfileUploadJunction({profileId : existingProfile.id})
+            
             console.log("UpdateProfileUseCase.execute() - Sending the image buffer to adapter")
-            let results = await this.uploadAdaptor.uploadFile({
+            let results = await this.uploadAdaptor.updateUploadedFile({
+                uploadId : junctionRec[0].uploadId, 
                 file : file, 
                 folderName : profileConfigs.uploads.folderName
             })
 
-            console.log("UpdateProfileUseCase.execute() - Getting cloudinary results")
             data.profileImage = results.url
-            uploadId = results.id
+            console.log("UpdateProfileUseCase.execute() - Getting cloudinary results :", results)
         }
-
+        
+        console.log("UpdateProfileUseCase.execute() - Updating the existing record in postgres db :", existingProfile.id)
+        
         let updatedProfile = await this.profileRepo.updateProfile(existingProfile.id, data)
+        console.log("UpdateProfileUseCase.execute() - profile updation successful sending the results to controller")
 
         return [updatedProfile]
     }
